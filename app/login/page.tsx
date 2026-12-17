@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react'
 import { login } from './actions'
+import Turnstile from '@/components/turnstile'
 
 export default function LoginPage() {
   const [error, action, pending] = useActionState(login, '')
@@ -14,6 +15,7 @@ export default function LoginPage() {
           className="rounded border p-3" />
         <input name="password" type="password" placeholder="Contraseña" required
           className="rounded border p-3" />
+        <Turnstile resetSignal={error} />
         {error && <p className="text-red-500">{error}</p>}
         <button disabled={pending}
           className="rounded bg-blue-600 p-3 text-white disabled:opacity-50">

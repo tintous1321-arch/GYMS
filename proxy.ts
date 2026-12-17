@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+const PUBLIC_PATHS = ['/', '/login', '/registro']
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
 
@@ -24,7 +26,7 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims()
 
-  if (!data?.claims && request.nextUrl.pathname !== '/login') {
+  if (!data?.claims && !PUBLIC_PATHS.includes(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

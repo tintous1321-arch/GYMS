@@ -6,9 +6,10 @@ import { createClient } from '@/lib/supabase/server'
 export async function login(_prev: string, formData: FormData) {
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
+  const captchaToken = String(formData.get('captchaToken') ?? '') || undefined
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
 
   if (error) return 'No se pudo iniciar sesión. Revisa tu correo y contraseña.'
   redirect('/')
