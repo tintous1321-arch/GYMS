@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireTenant } from '@/lib/tenant/context'
+import { fmtTime } from '@/lib/format'
 import Scanner from './scanner'
 
 export default async function RecepcionPage() {
@@ -8,31 +9,48 @@ export default async function RecepcionPage() {
 
   const { data: recent } = await supabase
     .from('check_ins')
-    .select('id, checked_at, result, reason, method, members(full_name)')
+    .select('id, checked_at, result, reason, method, members!check_ins_member_id_fkey(full_name)')
     .eq('tenant_id', ctx.tenantId)
     .order('checked_at', { ascending: false })
-    .limit(10)
+    .limit(12)
 
   return (
-    <main className="flex flex-col gap-8">
-      <h1 className="text-2xl font-bold">Recepción</h1>
-      {ctx.canWrite ? <Scanner /> : <p>El check-in está deshabilitado mientras el servicio esté suspendido.</p>}
+    <main className="flex flex-col gap-6">
+      <div>
+        <h1 className="page-title">Recepción</h1>
+        <p className="page-sub">Control de acceso en la puerta</p>
+      </div>
 
-      <section>
-        <h2 className="mb-2 text-lg font-semibold">Últimos accesos</h2>
-        <ul className="flex flex-col gap-1 text-sm">
-          {(recent ?? []).map((c) => {
-            const m = Array.isArray(c.members) ? c.members[0] : c.members
-            return (
-              <li key={c.id}>
-                {new Date(c.checked_at).toLocaleTimeString('es')} ·{' '}
-                {m?.full_name ?? 'No registrado'} · {c.result === 'allowed' ? '✅' : '❌'} {c.reason ?? ''} · {c.method}
-              </li>
-            )
-          })}
-          {(recent ?? []).length === 0 && <li>Aún no hay accesos.</li>}
-        </ul>
-      </section>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          {ctx.canWrite ? (
+            <Scanner />
+          ) : (
+            <p className="card text-zinc-400">El check-in está deshabilitado mientras el servicio esté suspendido.</p>
+          )}
+        </div>
+
+        <section className="card lg:col-span-2">
+          <h2 className="mb-3 font-semibold text-white">Últimos accesos</h2>
+          <ul className="flex flex-col divide-y divide-zinc-800">
+            {(recent ?? []).map((c) => {
+              const m = Array.isArray(c.members) ? c.members[0] : c.members
+              const ok = c.result === 'allowed'
+              return (
+                <li key={c.id} className="flex items-center gap-3 py-2.5">
+                  <span className="w-12 shrink-0 text-xs tabular-nums text-zinc-500">{fmtTime(c.checked_at)}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-zinc-100">{m?.full_name ?? 'No registrado'}</p>
+                    {!ok && c.reason && <p className="truncate text-xs text-zinc-500">{c.reason}</p>}
+                  </div>
+                  <span className={ok ? 'badge-ok' : 'badge-bad'}>{ok ? 'Permitido' : 'Denegado'}</span>
+                </li>
+              )
+            })}
+            {(recent ?? []).length === 0 && <li className="py-6 text-center text-sm text-zinc-500">Aún no hay accesos.</li>}
+          </ul>
+        </section>
+      </div>
     </main>
   )
 }

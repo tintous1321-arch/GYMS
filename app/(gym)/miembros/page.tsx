@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireTenant } from '@/lib/tenant/context'
+import { vigencia, todayGT } from '@/lib/format'
 
 export default async function MiembrosPage({
   searchParams,
@@ -13,8 +14,9 @@ export default async function MiembrosPage({
 
   let query = supabase
     .from('members')
-    .select('id, full_name, phone, member_code, status')
+    .select('id, full_name, phone, member_code, status, memberships!memberships_member_id_fkey(ends_on)')
     .eq('tenant_id', ctx.tenantId)
+    .is('memberships.voided_at', null)
     .order('full_name')
     .limit(100)
 
@@ -25,35 +27,45 @@ export default async function MiembrosPage({
   const { data: members, error } = await query
   if (error) console.error('miembros:', error.code, error.message)
 
+  const today = todayGT()
+  const badge = { none: 'badge-muted', ok: 'badge-ok', soon: 'badge-warn', expired: 'badge-bad' } as const
+
   return (
-    <main className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <h1 className="text-2xl font-bold">Miembros</h1>
-        {ctx.canWrite && (
-          <Link href="/miembros/nuevo" className="rounded bg-blue-600 px-4 py-2 text-white">
-            Nuevo miembro
-          </Link>
-        )}
+    <main className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="page-title">Miembros</h1>
+          <p className="page-sub">{(members ?? []).length} {term ? 'resultado(s)' : 'miembro(s)'}</p>
+        </div>
+        {ctx.canWrite && <Link href="/miembros/nuevo" className="btn-primary">+ Nuevo miembro</Link>}
       </div>
 
-      <form className="flex max-w-md gap-2">
-        <input name="q" defaultValue={q ?? ''} placeholder="Buscar por nombre, teléfono o código"
-          className="flex-1 rounded border p-2" />
-        <button className="rounded border px-4">Buscar</button>
+      <form className="flex max-w-lg gap-2">
+        <input name="q" defaultValue={q ?? ''} placeholder="Buscar por nombre, teléfono o código" className="input" />
+        <button className="btn-ghost">Buscar</button>
       </form>
 
-      <ul className="flex flex-col divide-y">
-        {(members ?? []).map((m) => (
-          <li key={m.id} className="py-2">
-            <Link href={`/miembros/${m.id}`} className="hover:underline">
-              {m.full_name}
+      <div className="card divide-y divide-zinc-800 p-0">
+        {(members ?? []).map((m) => {
+          const ends = (m.memberships ?? []).reduce<string | null>((max, x) => (!max || x.ends_on > max ? x.ends_on : max), null)
+          const v = vigencia(ends, today)
+          return (
+            <Link key={m.id} href={`/miembros/${m.id}`}
+              className="flex items-center gap-4 px-5 py-3.5 transition first:rounded-t-xl last:rounded-b-xl hover:bg-zinc-800/50">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-800 text-sm font-semibold text-zinc-300">
+                {m.full_name.trim().charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-zinc-100">{m.full_name}</p>
+                <p className="truncate text-xs text-zinc-500">{m.phone ?? 'sin teléfono'} · {m.member_code}</p>
+              </div>
+              {m.status === 'inactive' && <span className="badge-muted">Inactivo</span>}
+              <span className={badge[v.kind]}>{v.label}</span>
             </Link>
-            <span className="text-sm text-gray-500"> · {m.phone ?? 'sin teléfono'} · {m.member_code}</span>
-            {m.status === 'inactive' && <span className="ml-2 text-sm text-red-600">inactivo</span>}
-          </li>
-        ))}
-        {(members ?? []).length === 0 && <li className="py-2">Sin resultados.</li>}
-      </ul>
+          )
+        })}
+        {(members ?? []).length === 0 && <p className="px-5 py-10 text-center text-sm text-zinc-500">Sin resultados.</p>}
+      </div>
     </main>
   )
 }

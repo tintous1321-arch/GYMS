@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
+import Link from 'next/link'
 import { login } from './actions'
 import Turnstile from '@/components/turnstile'
 
@@ -21,6 +22,7 @@ export default function LoginPage() {
           className="rounded bg-blue-600 p-3 text-white disabled:opacity-50">
           {pending ? 'Entrando...' : 'Entrar'}
         </button>
+        <Link href="/recuperar" className="text-center text-sm text-gray-500 underline">¿Olvidaste tu contraseña?</Link>
       </form>
     </main>
   )

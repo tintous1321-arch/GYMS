@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { isSuperadmin } from '@/lib/auth/superadmin'
 import { getTenantContext } from '@/lib/tenant/context'
 import { PLANS, SITE, money, planById } from '@/lib/site'
 import { logout } from '../login/actions'
 import ReceiptUpload from './receipt-upload'
+import RequestForm from './request-form'
 
 export default async function PagoPage() {
   const supabase = await createClient()
@@ -25,16 +25,16 @@ export default async function PagoPage() {
     return data?.[0] ?? null
   }
 
-  let req = await latest()
+  const req = await latest()
   if (!req) {
-    // Cuenta creada con confirmación de correo: la solicitud se crea aquí con los datos guardados
+    // Cuenta con correo confirmado: la solicitud se crea aquí con los datos guardados
     const m = user.user_metadata ?? {}
     if (m.gym_name && PLANS.some((p) => p.id === m.plan)) {
       const { error } = await supabase.rpc('request_signup', {
         p_gym_name: m.gym_name, p_phone: m.phone ?? null, p_plan: m.plan, p_months: Number(m.months) || 1,
       })
       if (error) console.error('request_signup:', error.code, error.message)
-      req = await latest()
+      else redirect('/pago') // se recarga y ya la encuentra
     }
   }
 
@@ -48,15 +48,7 @@ export default async function PagoPage() {
         <form action={logout}><button className="rounded border px-3 py-1 text-sm">Salir</button></form>
       </header>
 
-      {!req && (
-        <div className="rounded border p-5">
-          <p>Tu cuenta aún no tiene un gimnasio asignado ni una solicitud de alta.</p>
-          <p className="mt-2 text-sm text-gray-600">
-            Escríbenos por <a className="underline" href={`https://wa.me/${SITE.whatsapp}`}>WhatsApp</a> o{' '}
-            <Link className="underline" href="/registro">crea una solicitud nueva</Link>.
-          </p>
-        </div>
-      )}
+      {!req && <RequestForm />}
 
       {req && (req.status === 'awaiting_payment' || req.status === 'rejected') && (
         <>

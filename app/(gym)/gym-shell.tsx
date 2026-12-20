@@ -1,0 +1,58 @@
+import Nav from './nav'
+
+export default function GymShell({
+  tenantName, email, role, canWrite, logoutAction, children,
+}: {
+  tenantName: string
+  email: string | undefined
+  role: 'owner' | 'staff'
+  canWrite: boolean
+  logoutAction: () => void | Promise<void>
+  children: React.ReactNode
+}) {
+  const initial = tenantName.trim().charAt(0).toUpperCase() || 'G'
+  const roleLabel = role === 'owner' ? 'Dueño' : 'Staff'
+
+  return (
+    <div className="flex min-h-screen bg-zinc-950 font-sans text-zinc-100">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-zinc-800 p-4 md:flex">
+        <div className="mb-6 flex items-center gap-3 px-2">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-500 text-sm font-extrabold text-white">{initial}</div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-white">{tenantName}</p>
+            <p className="text-xs text-zinc-500">{roleLabel}</p>
+          </div>
+        </div>
+        <Nav role={role} />
+        <div className="mt-auto border-t border-zinc-800 pt-4">
+          <p className="truncate px-2 text-xs text-zinc-500">{email}</p>
+          <form action={logoutAction} className="mt-2">
+            <button className="btn-ghost w-full">Salir</button>
+          </form>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="border-b border-zinc-800 md:hidden">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-orange-500 text-sm font-extrabold text-white">{initial}</div>
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{tenantName}</p>
+            <form action={logoutAction}>
+              <button className="btn-ghost px-3 py-1.5">Salir</button>
+            </form>
+          </div>
+          <div className="px-2 pb-2">
+            <Nav role={role} horizontal />
+          </div>
+        </header>
+
+        {!canWrite && (
+          <p className="border-b border-amber-500/30 bg-amber-500/10 px-6 py-2 text-sm text-amber-300">
+            El servicio está suspendido o vencido: solo lectura. Contacta al proveedor para renovar.
+          </p>
+        )}
+        <div className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">{children}</div>
+      </div>
+    </div>
+  )
+}

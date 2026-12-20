@@ -1,9 +1,13 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import QRCode from 'qrcode'
 import { createClient } from '@/lib/supabase/server'
 import { requireTenant } from '@/lib/tenant/context'
+import { fmtDate, q, vigencia } from '@/lib/format'
 import MemberForm from '../member-form'
 import { updateMember, setMemberStatus } from '../actions'
+import CobroForm, { type PlanOption } from '../../cobros/cobro-form'
+import VoidForm from '../../cobros/void-form'
 
 export default async function MiembroPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireTenant()
@@ -25,36 +29,86 @@ export default async function MiembroPage({ params }: { params: Promise<{ id: st
     .is('voided_at', null)
     .order('ends_on', { ascending: false })
     .limit(1)
-  const ends = ms?.[0]?.ends_on as string | undefined
+  const v = vigencia(ms?.[0]?.ends_on as string | undefined)
 
-  const qr = await QRCode.toString(m.member_code, { type: 'svg', margin: 1, width: 180 })
+  const { data: planRows } = await supabase
+    .from('plans')
+    .select('id, name, price, duration_days')
+    .eq('tenant_id', ctx.tenantId)
+    .eq('is_day_pass', false)
+    .eq('active', true)
+    .order('name')
+  const plans: PlanOption[] = (planRows ?? []).map((p) => ({ ...p, price: Number(p.price) }))
+
+  const { data: pays } = await supabase
+    .from('payments')
+    .select('id, amount, method, concept, created_at, voids_payment_id')
+    .eq('member_id', id)
+    .order('created_at', { ascending: false })
+    .limit(20)
+  const voided = new Set((pays ?? []).map((p) => p.voids_payment_id).filter(Boolean))
+
+  const qr = await QRCode.toString(m.member_code, { type: 'svg', margin: 0, width: 150, color: { dark: '#000000', light: '#ffffff' } })
+  const badge = { none: 'badge-muted', ok: 'badge-ok', soon: 'badge-warn', expired: 'badge-bad' } as const
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex flex-col items-center gap-1">
-          <div dangerouslySetInnerHTML={{ __html: qr }} />
-          <code className="text-sm">{m.member_code}</code>
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold">{m.full_name}</h1>
-          <p className="text-sm text-gray-600">
-            Estado: {m.status === 'active' ? 'activo' : 'inactivo'} ·{' '}
-            {ends ? `membresía hasta ${ends}` : 'sin membresía'}
-          </p>
-          {ctx.canWrite && (
-            <form action={setMemberStatus.bind(null, id, m.status === 'active' ? 'inactive' : 'active')} className="mt-2">
-              <button className="rounded border px-3 py-1 text-sm">
-                {m.status === 'active' ? 'Desactivar' : 'Reactivar'}
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
+      <Link href="/miembros" className="text-sm text-zinc-400 hover:text-zinc-200">← Miembros</Link>
 
-      {ctx.canWrite && (
-        <MemberForm action={updateMember.bind(null, id)} initial={m} submitLabel="Guardar cambios" />
-      )}
+      <section className="card flex flex-wrap items-center gap-6">
+        <div className="rounded-xl bg-white p-3">
+          <div dangerouslySetInnerHTML={{ __html: qr }} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="page-title">{m.full_name}</h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            Código <code className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200">{m.member_code}</code>
+            {m.phone ? ` · ${m.phone}` : ''}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className={badge[v.kind]}>{v.label}</span>
+            {m.status === 'inactive' && <span className="badge-muted">Inactivo</span>}
+          </div>
+        </div>
+        {ctx.canWrite && (
+          <form action={setMemberStatus.bind(null, id, m.status === 'active' ? 'inactive' : 'active')}>
+            <button className="btn-ghost">{m.status === 'active' ? 'Desactivar' : 'Reactivar'}</button>
+          </form>
+        )}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
+          {ctx.canWrite && m.status === 'active' && (
+            <CobroForm memberId={id} plans={plans} isOwner={ctx.role === 'owner'} title="Cobrar membresía" />
+          )}
+
+          <section className="card">
+            <h2 className="mb-3 font-semibold text-white">Pagos</h2>
+            <ul className="flex flex-col divide-y divide-zinc-800 text-sm">
+              {(pays ?? []).map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                  <span className={`flex-1 ${voided.has(p.id) ? 'text-zinc-600 line-through' : 'text-zinc-200'}`}>
+                    {fmtDate(new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }))} · {p.concept}
+                  </span>
+                  <span className={`tabular-nums ${Number(p.amount) < 0 ? 'text-red-400' : 'text-zinc-100'}`}>{q(Number(p.amount))}</span>
+                  {ctx.role === 'owner' && ctx.canWrite && Number(p.amount) > 0 && !p.voids_payment_id && !voided.has(p.id) && (
+                    <VoidForm paymentId={p.id} memberId={id} />
+                  )}
+                </li>
+              ))}
+              {(pays ?? []).length === 0 && <li className="py-4 text-center text-zinc-500">Sin pagos.</li>}
+            </ul>
+          </section>
+        </div>
+
+        {ctx.canWrite && (
+          <section className="card h-fit">
+            <h2 className="mb-4 font-semibold text-white">Datos del miembro</h2>
+            <MemberForm action={updateMember.bind(null, id)} initial={m} submitLabel="Guardar cambios" />
+          </section>
+        )}
+      </div>
     </main>
   )
 }

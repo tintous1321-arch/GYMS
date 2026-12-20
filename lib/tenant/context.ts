@@ -15,48 +15,37 @@ export type TenantContext = {
   branchId: string | null
 }
 
+type MyContext = {
+  tenant_id: string
+  tenant_name: string | null
+  role: GymRole
+  can_write: boolean
+  branch_id: string | null
+} | null
+
+// Una sola consulta a la base (my_context) en vez de cuatro seguidas.
 export const getTenantContext = cache(async (): Promise<TenantContext | null> => {
   const supabase = await createClient()
-  const { data: userData } = await supabase.auth.getUser()
-  const user = userData.user
-  if (!user) return null
+  const { data: auth } = await supabase.auth.getClaims()
+  const claims = auth?.claims
+  if (!claims?.sub) return null
 
-  const { data: rows, error } = await supabase
-    .from('tenant_users')
-    .select('tenant_id, role, tenants(name)')
-    .eq('user_id', user.id)
-    .eq('active', true)
-    .order('created_at')
-    .limit(1)
-
+  const { data, error } = await supabase.rpc('my_context')
   if (error) {
     console.error('getTenantContext:', error.code, error.message)
     return null
   }
-  const row = rows?.[0]
-  if (!row) return null
-
-  const tenant = Array.isArray(row.tenants) ? row.tenants[0] : row.tenants
-
-  const { data: branches } = await supabase
-    .from('branches')
-    .select('id')
-    .eq('tenant_id', row.tenant_id)
-    .eq('active', true)
-    .order('created_at')
-    .limit(1)
-
-  // La base decide: servicio no suspendido y dentro del vencimiento + 5 días de gracia
-  const { data: canWrite } = await supabase.rpc('tenant_can_write', { p_tenant: row.tenant_id })
+  const c = data as MyContext
+  if (!c) return null
 
   return {
-    userId: user.id,
-    email: user.email,
-    tenantId: row.tenant_id,
-    tenantName: tenant?.name ?? 'Gimnasio',
-    role: row.role as GymRole,
-    canWrite: canWrite === true,
-    branchId: branches?.[0]?.id ?? null,
+    userId: claims.sub,
+    email: typeof claims.email === 'string' ? claims.email : undefined,
+    tenantId: c.tenant_id,
+    tenantName: c.tenant_name ?? 'Gimnasio',
+    role: c.role,
+    canWrite: c.can_write === true,
+    branchId: c.branch_id,
   }
 })
 

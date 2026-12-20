@@ -1,0 +1,47 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+const ICONS = {
+  home: 'M3 11l9-8 9 8M5 10v10h14V10',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z',
+  users: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+  cash: 'M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2',
+  tag: 'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01',
+} as const
+
+const ITEMS: { href: string; label: string; icon: keyof typeof ICONS; ownerOnly?: boolean }[] = [
+  { href: '/inicio', label: 'Inicio', icon: 'home', ownerOnly: true },
+  { href: '/recepcion', label: 'Recepción', icon: 'qr' },
+  { href: '/miembros', label: 'Miembros', icon: 'users' },
+  { href: '/caja', label: 'Caja', icon: 'cash' },
+  { href: '/planes', label: 'Planes', icon: 'tag' },
+]
+
+export default function Nav({ role, horizontal = false }: { role: 'owner' | 'staff'; horizontal?: boolean }) {
+  const path = usePathname()
+  const items = ITEMS.filter((i) => !i.ownerOnly || role === 'owner')
+
+  return (
+    <nav className={horizontal ? 'flex gap-1 overflow-x-auto' : 'flex flex-col gap-1'}>
+      {items.map((i) => {
+        const active = path === i.href || path.startsWith(`${i.href}/`)
+        return (
+          <Link
+            key={i.href}
+            href={i.href}
+            className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+              active ? 'bg-orange-500/15 text-orange-400' : 'text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100'
+            }`}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d={ICONS[i.icon]} />
+            </svg>
+            {i.label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
