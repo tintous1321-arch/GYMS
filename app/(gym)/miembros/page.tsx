@@ -45,26 +45,26 @@ export default async function MiembrosPage({
         <button className="btn-ghost">Buscar</button>
       </form>
 
-      <div className="card divide-y divide-zinc-800 p-0">
+      <div className="card divide-y divide-slate-100 p-0">
         {(members ?? []).map((m) => {
           const ends = (m.memberships ?? []).reduce<string | null>((max, x) => (!max || x.ends_on > max ? x.ends_on : max), null)
           const v = vigencia(ends, today)
           return (
             <Link key={m.id} href={`/miembros/${m.id}`}
-              className="flex items-center gap-4 px-5 py-3.5 transition first:rounded-t-xl last:rounded-b-xl hover:bg-zinc-800/50">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-800 text-sm font-semibold text-zinc-300">
+              className="flex items-center gap-4 px-5 py-3.5 transition first:rounded-t-xl last:rounded-b-xl hover:bg-slate-50">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700">
                 {m.full_name.trim().charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-zinc-100">{m.full_name}</p>
-                <p className="truncate text-xs text-zinc-500">{m.phone ?? 'sin teléfono'} · {m.member_code}</p>
+                <p className="truncate font-medium text-slate-800">{m.full_name}</p>
+                <p className="truncate text-xs text-slate-500">{m.phone ?? 'sin teléfono'} · {m.member_code}</p>
               </div>
               {m.status === 'inactive' && <span className="badge-muted">Inactivo</span>}
               <span className={badge[v.kind]}>{v.label}</span>
             </Link>
           )
         })}
-        {(members ?? []).length === 0 && <p className="px-5 py-10 text-center text-sm text-zinc-500">Sin resultados.</p>}
+        {(members ?? []).length === 0 && <p className="px-5 py-10 text-center text-sm text-slate-500">Sin resultados.</p>}
       </div>
     </main>
   )

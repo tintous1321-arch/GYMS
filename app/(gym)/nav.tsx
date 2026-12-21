@@ -32,7 +32,7 @@ export default function Nav({ role, horizontal = false }: { role: 'owner' | 'sta
             key={i.href}
             href={i.href}
             className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-              active ? 'bg-orange-500/15 text-orange-400' : 'text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100'
+              active ? 'bg-brand-50 text-brand-700' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

@@ -53,16 +53,16 @@ export default async function MiembroPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="flex flex-col gap-6">
-      <Link href="/miembros" className="text-sm text-zinc-400 hover:text-zinc-200">← Miembros</Link>
+      <Link href="/miembros" className="text-sm text-slate-500 hover:text-slate-700">← Miembros</Link>
 
       <section className="card flex flex-wrap items-center gap-6">
-        <div className="rounded-xl bg-white p-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-3">
           <div dangerouslySetInnerHTML={{ __html: qr }} />
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="page-title">{m.full_name}</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Código <code className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200">{m.member_code}</code>
+          <p className="mt-1 text-sm text-slate-500">
+            Código <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">{m.member_code}</code>
             {m.phone ? ` · ${m.phone}` : ''}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -84,27 +84,27 @@ export default async function MiembroPage({ params }: { params: Promise<{ id: st
           )}
 
           <section className="card">
-            <h2 className="mb-3 font-semibold text-white">Pagos</h2>
-            <ul className="flex flex-col divide-y divide-zinc-800 text-sm">
+            <h2 className="mb-3 font-semibold text-slate-900">Pagos</h2>
+            <ul className="flex flex-col divide-y divide-slate-100 text-sm">
               {(pays ?? []).map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                  <span className={`flex-1 ${voided.has(p.id) ? 'text-zinc-600 line-through' : 'text-zinc-200'}`}>
+                  <span className={`flex-1 ${voided.has(p.id) ? 'text-slate-400 line-through' : 'text-slate-700'}`}>
                     {fmtDate(new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }))} · {p.concept}
                   </span>
-                  <span className={`tabular-nums ${Number(p.amount) < 0 ? 'text-red-400' : 'text-zinc-100'}`}>{q(Number(p.amount))}</span>
+                  <span className={`tabular-nums ${Number(p.amount) < 0 ? 'text-red-600' : 'text-slate-800'}`}>{q(Number(p.amount))}</span>
                   {ctx.role === 'owner' && ctx.canWrite && Number(p.amount) > 0 && !p.voids_payment_id && !voided.has(p.id) && (
                     <VoidForm paymentId={p.id} memberId={id} />
                   )}
                 </li>
               ))}
-              {(pays ?? []).length === 0 && <li className="py-4 text-center text-zinc-500">Sin pagos.</li>}
+              {(pays ?? []).length === 0 && <li className="py-4 text-center text-slate-500">Sin pagos.</li>}
             </ul>
           </section>
         </div>
 
         {ctx.canWrite && (
           <section className="card h-fit">
-            <h2 className="mb-4 font-semibold text-white">Datos del miembro</h2>
+            <h2 className="mb-4 font-semibold text-slate-900">Datos del miembro</h2>
             <MemberForm action={updateMember.bind(null, id)} initial={m} submitLabel="Guardar cambios" />
           </section>
         )}

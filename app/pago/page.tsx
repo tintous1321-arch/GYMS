@@ -44,8 +44,8 @@ export default async function PagoPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Activa tu gimnasio</h1>
-        <form action={logout}><button className="rounded border px-3 py-1 text-sm">Salir</button></form>
+        <h1 className="page-title">Activa tu gimnasio</h1>
+        <form action={logout}><button className="btn-ghost px-3 py-1.5">Salir</button></form>
       </header>
 
       {!req && <RequestForm />}
@@ -53,25 +53,25 @@ export default async function PagoPage() {
       {req && (req.status === 'awaiting_payment' || req.status === 'rejected') && (
         <>
           {req.status === 'rejected' && (
-            <p className="rounded bg-red-50 p-4 text-red-800">
+            <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
               Tu pago fue rechazado{req.reject_reason ? `: ${req.reject_reason}` : '.'} Sube una nueva boleta.
             </p>
           )}
-          <section className="rounded border p-5">
+          <section className="card">
             <p className="font-semibold">{req.gym_name}</p>
-            <p className="text-gray-600">Plan {plan?.name} · {req.months} {req.months === 1 ? 'mes' : 'meses'}</p>
+            <p className="text-slate-600">Plan {plan?.name} · {req.months} {req.months === 1 ? 'mes' : 'meses'}</p>
             <p className="mt-2 text-3xl font-extrabold">{money(total)}</p>
           </section>
-          <section className="rounded border p-5">
+          <section className="card">
             <h2 className="font-semibold">1. Haz la transferencia o depósito</h2>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-gray-500">Banco</dt><dd>{SITE.bank.bank}</dd>
-              <dt className="text-gray-500">Cuenta</dt><dd>{SITE.bank.account} ({SITE.bank.type})</dd>
-              <dt className="text-gray-500">A nombre de</dt><dd>{SITE.bank.holder}</dd>
-              <dt className="text-gray-500">Monto</dt><dd>{money(total)}</dd>
+              <dt className="text-slate-500">Banco</dt><dd>{SITE.bank.bank}</dd>
+              <dt className="text-slate-500">Cuenta</dt><dd>{SITE.bank.account} ({SITE.bank.type})</dd>
+              <dt className="text-slate-500">A nombre de</dt><dd>{SITE.bank.holder}</dd>
+              <dt className="text-slate-500">Monto</dt><dd>{money(total)}</dd>
             </dl>
           </section>
-          <section className="rounded border p-5">
+          <section className="card">
             <h2 className="mb-3 font-semibold">2. Sube tu boleta</h2>
             <ReceiptUpload requestId={req.id} userId={user.id} />
           </section>
@@ -79,7 +79,7 @@ export default async function PagoPage() {
       )}
 
       {req?.status === 'submitted' && (
-        <div className="rounded bg-blue-50 p-5 text-blue-900">
+        <div className="rounded-xl border border-brand-200 bg-brand-50 p-5 text-brand-700">
           <p className="font-semibold">Recibimos tu boleta</p>
           <p className="mt-1 text-sm">Estamos verificando tu pago. Cuando lo aprobemos, entra de nuevo y verás tu gimnasio activo.</p>
         </div>

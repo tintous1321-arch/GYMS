@@ -10,7 +10,7 @@ export default async function CajaPage() {
   const ctx = await requireTenant()
   const supabase = await createClient()
 
-  if (!ctx.canWrite) return <p className="card text-zinc-400">El servicio está suspendido: la caja está en solo lectura.</p>
+  if (!ctx.canWrite) return <p className="card text-slate-500">El servicio está suspendido: la caja está en solo lectura.</p>
 
   const { data: session } = await supabase
     .from('cash_sessions')
@@ -55,9 +55,9 @@ export default async function CajaPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="card"><p className="text-sm text-zinc-400">Apertura</p><p className="mt-1 text-2xl font-bold text-white">{q(Number(session.opening_amount))}</p></div>
-        <div className="card"><p className="text-sm text-zinc-400">Cobrado en el turno</p><p className="mt-1 text-2xl font-bold text-green-400">{q(total)}</p></div>
-        <div className="card"><p className="text-sm text-zinc-400">Movimientos</p><p className="mt-1 text-2xl font-bold text-white">{(pays ?? []).length}</p></div>
+        <div className="card"><p className="text-sm text-slate-500">Apertura</p><p className="mt-1 text-2xl font-bold text-slate-900">{q(Number(session.opening_amount))}</p></div>
+        <div className="card"><p className="text-sm text-slate-500">Cobrado en el turno</p><p className="mt-1 text-2xl font-bold text-emerald-600">{q(total)}</p></div>
+        <div className="card"><p className="text-sm text-slate-500">Movimientos</p><p className="mt-1 text-2xl font-bold text-slate-900">{(pays ?? []).length}</p></div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -67,20 +67,20 @@ export default async function CajaPage() {
       </div>
 
       <section className="card">
-        <h2 className="mb-3 font-semibold text-white">Movimientos del turno</h2>
-        <ul className="flex flex-col divide-y divide-zinc-800 text-sm">
+        <h2 className="mb-3 font-semibold text-slate-900">Movimientos del turno</h2>
+        <ul className="flex flex-col divide-y divide-slate-100 text-sm">
           {(pays ?? []).map((p) => {
             const m = Array.isArray(p.members) ? p.members[0] : p.members
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-x-3 py-2.5">
-                <span className="w-12 text-xs tabular-nums text-zinc-500">{fmtTime(p.created_at)}</span>
-                <span className="flex-1 text-zinc-200">{p.concept}{m?.full_name ? ` · ${m.full_name}` : ''}</span>
+                <span className="w-12 text-xs tabular-nums text-slate-500">{fmtTime(p.created_at)}</span>
+                <span className="flex-1 text-slate-700">{p.concept}{m?.full_name ? ` · ${m.full_name}` : ''}</span>
                 <span className="badge-muted">{METHOD[p.method] ?? p.method}</span>
-                <span className="w-24 text-right tabular-nums text-zinc-100">{q(Number(p.amount))}</span>
+                <span className="w-24 text-right tabular-nums text-slate-800">{q(Number(p.amount))}</span>
               </li>
             )
           })}
-          {(pays ?? []).length === 0 && <li className="py-6 text-center text-zinc-500">Aún no hay cobros en este turno.</li>}
+          {(pays ?? []).length === 0 && <li className="py-6 text-center text-slate-500">Aún no hay cobros en este turno.</li>}
         </ul>
       </section>
     </main>

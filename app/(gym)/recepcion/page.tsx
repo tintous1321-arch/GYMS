@@ -26,28 +26,28 @@ export default async function RecepcionPage() {
           {ctx.canWrite ? (
             <Scanner />
           ) : (
-            <p className="card text-zinc-400">El check-in está deshabilitado mientras el servicio esté suspendido.</p>
+            <p className="card text-slate-500">El check-in está deshabilitado mientras el servicio esté suspendido.</p>
           )}
         </div>
 
         <section className="card lg:col-span-2">
-          <h2 className="mb-3 font-semibold text-white">Últimos accesos</h2>
-          <ul className="flex flex-col divide-y divide-zinc-800">
+          <h2 className="mb-3 font-semibold text-slate-900">Últimos accesos</h2>
+          <ul className="flex flex-col divide-y divide-slate-100">
             {(recent ?? []).map((c) => {
               const m = Array.isArray(c.members) ? c.members[0] : c.members
               const ok = c.result === 'allowed'
               return (
                 <li key={c.id} className="flex items-center gap-3 py-2.5">
-                  <span className="w-12 shrink-0 text-xs tabular-nums text-zinc-500">{fmtTime(c.checked_at)}</span>
+                  <span className="w-12 shrink-0 text-xs tabular-nums text-slate-500">{fmtTime(c.checked_at)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-zinc-100">{m?.full_name ?? 'No registrado'}</p>
-                    {!ok && c.reason && <p className="truncate text-xs text-zinc-500">{c.reason}</p>}
+                    <p className="truncate text-sm text-slate-800">{m?.full_name ?? 'No registrado'}</p>
+                    {!ok && c.reason && <p className="truncate text-xs text-slate-500">{c.reason}</p>}
                   </div>
                   <span className={ok ? 'badge-ok' : 'badge-bad'}>{ok ? 'Permitido' : 'Denegado'}</span>
                 </li>
               )
             })}
-            {(recent ?? []).length === 0 && <li className="py-6 text-center text-sm text-zinc-500">Aún no hay accesos.</li>}
+            {(recent ?? []).length === 0 && <li className="py-6 text-center text-sm text-slate-500">Aún no hay accesos.</li>}
           </ul>
         </section>
       </div>

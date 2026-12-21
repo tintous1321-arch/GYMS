@@ -1,8 +1,22 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Sistema de diseño (tema claro)
+   Para cambiar el color de marca de TODO el sistema basta con
+   editar la escala --color-brand-* de aquí abajo.
+   ============================================================ */
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc; /* gris azulado muy claro */
+  --foreground: #1e293b; /* texto principal (no es negro puro) */
 }
 
 @theme inline {
@@ -12,58 +26,72 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* ---------- Panel del gimnasio: piezas reutilizables ---------- */
+/* ---------- Piezas reutilizables ---------- */
 @layer components {
+  /* Contenedores */
   .card {
-    @apply rounded-xl border border-zinc-800 bg-zinc-900/70 p-5;
+    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
   }
+  .auth-page {
+    @apply flex min-h-screen items-center justify-center bg-slate-50 p-6;
+  }
+  .auth-card {
+    @apply flex w-full flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm;
+  }
+
+  /* Textos */
   .page-title {
-    @apply text-2xl font-bold tracking-tight text-white;
+    @apply text-2xl font-bold tracking-tight text-slate-900;
   }
   .page-sub {
-    @apply mt-1 text-sm text-zinc-400;
+    @apply mt-1 text-sm text-slate-500;
   }
+  .text-error {
+    @apply text-sm text-red-600;
+  }
+  .text-success {
+    @apply text-sm text-emerald-600;
+  }
+
+  /* Campos */
   .input {
-    @apply w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 disabled:opacity-50;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50;
   }
   .input-lg {
-    @apply w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4 text-lg text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 disabled:opacity-50;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-4 text-lg text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50;
   }
+
+  /* Botones */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-success {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50;
   }
+
+  /* Etiquetas de estado */
   .badge-ok {
-    @apply inline-flex items-center rounded-full bg-green-500/15 px-2.5 py-0.5 text-xs font-medium text-green-400;
+    @apply inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700;
   }
   .badge-warn {
-    @apply inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-400;
+    @apply inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700;
   }
   .badge-bad {
-    @apply inline-flex items-center rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-400;
+    @apply inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700;
   }
   .badge-muted {
-    @apply inline-flex items-center rounded-full bg-zinc-700/40 px-2.5 py-0.5 text-xs font-medium text-zinc-400;
+    @apply inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600;
   }
 }

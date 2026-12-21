@@ -17,11 +17,11 @@ export default function CobroForm({
   const [method, setMethod] = useState('cash')
 
   if (plans.length === 0)
-    return <p className="card text-sm text-zinc-400">No hay planes activos. El dueño debe crearlos en Planes.</p>
+    return <p className="card text-sm text-slate-500">No hay planes activos. El dueño debe crearlos en Planes.</p>
 
   return (
     <form action={action} className="card flex flex-col gap-3">
-      <h2 className="font-semibold text-white">{title}</h2>
+      <h2 className="font-semibold text-slate-900">{title}</h2>
       <input type="hidden" name="requestId" value={requestId} />
       <select name="plan" required className="input">
         {plans.map((p) => (
@@ -41,8 +41,8 @@ export default function CobroForm({
         <input name="amount" type="number" step="0.01" min="0"
           placeholder="Monto distinto al precio (descuento, opcional)" className="input" />
       )}
-      {res.error && <p className="text-sm text-red-400">{res.error}</p>}
-      {res.ok && <p className="text-sm text-green-400">{res.ok}</p>}
+      {res.error && <p className="text-sm text-red-600">{res.error}</p>}
+      {res.ok && <p className="text-sm text-emerald-600">{res.ok}</p>}
       <button disabled={pending} className="btn-success">{pending ? 'Cobrando...' : 'Cobrar'}</button>
     </form>
   )

@@ -9,7 +9,7 @@ export type MemberValues = Partial<Record<
 function Field({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
     <label className={`flex flex-col gap-1.5 ${className}`}>
-      <span className="text-xs font-medium text-zinc-400">{label}</span>
+      <span className="text-xs font-medium text-slate-500">{label}</span>
       {children}
     </label>
   )
@@ -49,7 +49,7 @@ export default function MemberForm({
       <Field label="Notas" className="sm:col-span-2">
         <textarea name="notes" rows={3} defaultValue={v('notes')} className="input" />
       </Field>
-      {msg && <p className="text-sm text-zinc-300 sm:col-span-2">{msg}</p>}
+      {msg && <p className="text-sm text-slate-600 sm:col-span-2">{msg}</p>}
       <button disabled={pending} className="btn-primary sm:col-span-2">
         {pending ? 'Guardando...' : submitLabel}
       </button>

@@ -16,11 +16,11 @@ export default function Scanner() {
   }, [res.at])
 
   const tone = res.error
-    ? 'border-amber-500/40 bg-amber-500/10'
+    ? 'border-amber-200 bg-amber-50'
     : res.allowed
-      ? 'border-green-500/40 bg-green-500/10'
-      : 'border-red-500/40 bg-red-500/10'
-  const text = res.error ? 'text-amber-300' : res.allowed ? 'text-green-400' : 'text-red-400'
+      ? 'border-emerald-200 bg-emerald-50'
+      : 'border-red-200 bg-red-50'
+  const text = res.error ? 'text-amber-600' : res.allowed ? 'text-emerald-600' : 'text-red-600'
 
   return (
     <div className="flex flex-col gap-4">
@@ -36,7 +36,7 @@ export default function Scanner() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={res.photo_url} alt="" className="h-28 w-28 shrink-0 rounded-xl object-cover" />
           ) : (
-            <div className={`grid h-28 w-28 shrink-0 place-items-center rounded-xl bg-zinc-900/60 text-5xl font-bold ${text}`}>
+            <div className={`grid h-28 w-28 shrink-0 place-items-center rounded-xl bg-white shadow-sm text-5xl font-bold ${text}`}>
               {res.error ? '!' : res.allowed ? '✓' : '✕'}
             </div>
           )}
@@ -48,8 +48,8 @@ export default function Scanner() {
                 <p className={`text-3xl font-extrabold tracking-tight ${text}`}>
                   {res.allowed ? 'ACCESO PERMITIDO' : 'ACCESO DENEGADO'}
                 </p>
-                {res.name && <p className="mt-1 truncate text-xl font-medium text-white">{res.name}</p>}
-                <p className="mt-1 text-zinc-300">
+                {res.name && <p className="mt-1 truncate text-xl font-medium text-slate-900">{res.name}</p>}
+                <p className="mt-1 text-slate-600">
                   {res.allowed
                     ? `Vence ${res.ends_on ? fmtDate(res.ends_on) : ''} · ${res.days_left} día(s) restantes`
                     : res.reason}
@@ -59,7 +59,7 @@ export default function Scanner() {
           </div>
         </div>
       ) : (
-        <div className="grid h-40 place-items-center rounded-2xl border border-dashed border-zinc-800 text-zinc-500">
+        <div className="grid h-40 place-items-center rounded-2xl border border-dashed border-slate-300 text-slate-500">
           Esperando lectura…
         </div>
       )}

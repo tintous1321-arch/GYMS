@@ -14,18 +14,18 @@ export default function GymShell({
   const roleLabel = role === 'owner' ? 'Dueño' : 'Staff'
 
   return (
-    <div className="flex min-h-screen bg-zinc-950 font-sans text-zinc-100">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-zinc-800 p-4 md:flex">
+    <div className="flex min-h-screen bg-slate-50 font-sans text-slate-800">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-4 md:flex">
         <div className="mb-6 flex items-center gap-3 px-2">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-500 text-sm font-extrabold text-white">{initial}</div>
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-600 text-sm font-extrabold text-white">{initial}</div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{tenantName}</p>
-            <p className="text-xs text-zinc-500">{roleLabel}</p>
+            <p className="truncate text-sm font-semibold text-slate-900">{tenantName}</p>
+            <p className="text-xs text-slate-500">{roleLabel}</p>
           </div>
         </div>
         <Nav role={role} />
-        <div className="mt-auto border-t border-zinc-800 pt-4">
-          <p className="truncate px-2 text-xs text-zinc-500">{email}</p>
+        <div className="mt-auto border-t border-slate-200 pt-4">
+          <p className="truncate px-2 text-xs text-slate-500">{email}</p>
           <form action={logoutAction} className="mt-2">
             <button className="btn-ghost w-full">Salir</button>
           </form>
@@ -33,10 +33,10 @@ export default function GymShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b border-zinc-800 md:hidden">
+        <header className="border-b border-slate-200 bg-white md:hidden">
           <div className="flex items-center gap-3 px-4 py-3">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-orange-500 text-sm font-extrabold text-white">{initial}</div>
-            <p className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{tenantName}</p>
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm font-extrabold text-white">{initial}</div>
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">{tenantName}</p>
             <form action={logoutAction}>
               <button className="btn-ghost px-3 py-1.5">Salir</button>
             </form>
@@ -47,7 +47,7 @@ export default function GymShell({
         </header>
 
         {!canWrite && (
-          <p className="border-b border-amber-500/30 bg-amber-500/10 px-6 py-2 text-sm text-amber-300">
+          <p className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-800">
             El servicio está suspendido o vencido: solo lectura. Contacta al proveedor para renovar.
           </p>
         )}

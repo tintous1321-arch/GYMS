@@ -25,11 +25,11 @@ export default async function PlanesPage() {
         {(plans ?? []).map((p) => (
           <div key={p.id} className={`card flex flex-col gap-2 ${p.active ? '' : 'opacity-50'}`}>
             <div className="flex items-start justify-between gap-2">
-              <h2 className="font-semibold text-white">{p.name}</h2>
+              <h2 className="font-semibold text-slate-900">{p.name}</h2>
               {p.is_day_pass && <span className="badge-muted">Por día</span>}
             </div>
-            <p className="text-3xl font-bold text-orange-400">{q(Number(p.price))}</p>
-            <p className="text-sm text-zinc-400">{p.duration_days} día(s)</p>
+            <p className="text-3xl font-bold text-brand-600">{q(Number(p.price))}</p>
+            <p className="text-sm text-slate-500">{p.duration_days} día(s)</p>
             {owner && ctx.canWrite && (
               <form action={setPlanActivo.bind(null, p.id, !p.active)} className="mt-2">
                 <button className="btn-ghost w-full">{p.active ? 'Desactivar' : 'Activar'}</button>
@@ -37,7 +37,7 @@ export default async function PlanesPage() {
             )}
           </div>
         ))}
-        {(plans ?? []).length === 0 && <p className="card text-zinc-500">Aún no hay planes.</p>}
+        {(plans ?? []).length === 0 && <p className="card text-slate-500">Aún no hay planes.</p>}
       </div>
       {owner && ctx.canWrite && <PlanForm />}
     </main>

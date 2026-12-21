@@ -38,10 +38,11 @@ export default function ReceiptUpload({ requestId, userId }: { requestId: string
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      <input name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required />
-      <input name="reference" placeholder="No. de boleta o referencia (opcional)" className="rounded border p-2" />
+      <input name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required
+        className="text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100" />
+      <input name="reference" placeholder="No. de boleta o referencia (opcional)" className="input" />
       {msg && <p className="text-red-600">{msg}</p>}
-      <button disabled={busy} className="rounded bg-orange-500 p-3 font-semibold text-white disabled:opacity-50">
+      <button disabled={busy} className="btn-primary w-full py-3">
         {busy ? 'Enviando...' : 'Enviar boleta'}
       </button>
     </form>

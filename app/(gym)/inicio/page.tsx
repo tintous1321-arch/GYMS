@@ -61,24 +61,24 @@ export default async function InicioPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="card">
-            <p className="text-sm text-zinc-400">{s.label}</p>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-white">{s.value}</p>
-            <p className="mt-1 text-xs text-zinc-500">{s.hint}</p>
+            <p className="text-sm text-slate-500">{s.label}</p>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{s.value}</p>
+            <p className="mt-1 text-xs text-slate-500">{s.hint}</p>
           </div>
         ))}
       </div>
 
       <section className="card">
-        <h2 className="font-semibold text-white">Membresías por vencer</h2>
+        <h2 className="font-semibold text-slate-900">Membresías por vencer</h2>
         <p className="page-sub mb-4">Quienes vencen en los próximos 7 días</p>
-        <ul className="flex flex-col divide-y divide-zinc-800">
+        <ul className="flex flex-col divide-y divide-slate-100">
           {soon.slice(0, 10).map(([id, v]) => {
             const left = diffDays(today, v.ends)
             return (
               <li key={id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <Link href={`/miembros/${id}`} className="font-medium text-zinc-100 hover:text-orange-400">{v.name}</Link>
-                  <p className="text-xs text-zinc-500">{v.phone ?? 'sin teléfono'}</p>
+                  <Link href={`/miembros/${id}`} className="font-medium text-slate-800 hover:text-brand-600">{v.name}</Link>
+                  <p className="text-xs text-slate-500">{v.phone ?? 'sin teléfono'}</p>
                 </div>
                 <span className={left <= 2 ? 'badge-bad' : 'badge-warn'}>
                   {left === 0 ? 'Vence hoy' : `Vence en ${left} d`}
@@ -87,7 +87,7 @@ export default async function InicioPage() {
               </li>
             )
           })}
-          {soon.length === 0 && <li className="py-6 text-center text-sm text-zinc-500">Nadie vence en los próximos 7 días.</li>}
+          {soon.length === 0 && <li className="py-6 text-center text-sm text-slate-500">Nadie vence en los próximos 7 días.</li>}
         </ul>
       </section>
     </main>

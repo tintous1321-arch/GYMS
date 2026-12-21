@@ -4,7 +4,7 @@ import { createMember } from '../actions'
 
 export default async function NuevoMiembroPage() {
   const ctx = await requireTenant()
-  if (!ctx.canWrite) return <p className="card text-zinc-400">El servicio está suspendido: solo lectura.</p>
+  if (!ctx.canWrite) return <p className="card text-slate-500">El servicio está suspendido: solo lectura.</p>
 
   return (
     <main className="flex max-w-3xl flex-col gap-6">
