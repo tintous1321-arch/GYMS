@@ -9,11 +9,11 @@ export async function crearPlan(_prev: string, fd: FormData): Promise<string> {
   if (ctx.role !== 'owner') return 'Solo el dueño puede crear planes'
   const name = String(fd.get('name') ?? '').trim()
   const price = Number(String(fd.get('price') ?? ''))
-  const days = Number(String(fd.get('duration_days') ?? ''))
-  const isDayPass = fd.get('is_day_pass') === 'on'
+  const isDayPass = fd.get('kind') === 'day'
+  const days = isDayPass ? 1 : Number(String(fd.get('duration_days') ?? ''))
   if (!name) return 'El nombre es obligatorio'
   if (!Number.isFinite(price) || price < 0) return 'Precio no válido'
-  if (!Number.isInteger(days) || days < 1) return 'La duración debe ser de al menos 1 día'
+  if (!isDayPass && (!Number.isInteger(days) || days < 5)) return 'Una membresía debe durar al menos 5 días'
 
   const supabase = await createClient()
   const { error } = await supabase.from('plans').insert({

@@ -30,15 +30,21 @@ export default function CobroForm({
       </select>
       <select name="method" value={method} onChange={(e) => setMethod(e.target.value)} className="input">
         <option value="cash">Efectivo</option>
-        <option value="transfer">Transferencia</option>
-        <option value="card">Tarjeta</option>
+        <option value="transfer">Transferencia (solo registro)</option>
+        <option value="card">Tarjeta (tu propio terminal)</option>
         <option value="other">Otro</option>
       </select>
       {(method === 'transfer' || method === 'card') && (
-        <input name="reference" required placeholder="Número de boleta o autorización" className="input" />
+        <>
+          <input name="reference" required placeholder="Número de boleta o autorización" className="input" />
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            Solo se guarda como registro: la plataforma no cobra ni verifica este pago.
+            Confirma que la boleta sea real antes de registrar.
+          </p>
+        </>
       )}
       {isOwner && (
-        <input name="amount" type="number" step="0.01" min="0"
+        <input name="amount" type="text" inputMode="decimal" autoComplete="off"
           placeholder="Monto distinto al precio (descuento, opcional)" className="input" />
       )}
       {res.error && <p className="text-sm text-red-600">{res.error}</p>}

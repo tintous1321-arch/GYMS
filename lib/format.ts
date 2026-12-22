@@ -36,3 +36,9 @@ export function vigencia(maxEnds: string | null | undefined, today = todayGT()):
   if (left <= 7) return { kind: 'soon', label: `Vence ${fmtDate(maxEnds)} (${left} d)`, ends: maxEnds }
   return { kind: 'ok', label: `Vigente hasta ${fmtDate(maxEnds)}`, ends: maxEnds }
 }
+
+/** Monto escrito por una persona: acepta "12,50" o "12.50". Devuelve NaN si no es un número. */
+export function parseMoney(raw: string): number {
+  const v = raw.trim().replace(',', '.')
+  return v === '' ? NaN : Number(v)
+}
