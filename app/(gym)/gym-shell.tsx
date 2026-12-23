@@ -1,12 +1,14 @@
+import Link from 'next/link'
 import Nav from './nav'
 
 export default function GymShell({
-  tenantName, email, role, canWrite, logoutAction, children,
+  tenantName, email, role, canWrite, daysLeft, logoutAction, children,
 }: {
   tenantName: string
   email: string | undefined
   role: 'owner' | 'staff'
   canWrite: boolean
+  daysLeft: number | null
   logoutAction: () => void | Promise<void>
   children: React.ReactNode
 }) {
@@ -46,9 +48,14 @@ export default function GymShell({
           </div>
         </header>
 
-        {!canWrite && (
+        {(!canWrite || (daysLeft !== null && daysLeft <= 7)) && (
           <p className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-800">
-            El servicio está suspendido o vencido: solo lectura. Contacta al proveedor para renovar.
+            {!canWrite
+              ? 'El servicio está suspendido o vencido: solo lectura.'
+              : daysLeft! < 0 ? 'Tu suscripción venció.' : `Tu suscripción vence ${daysLeft === 0 ? 'hoy' : `en ${daysLeft} día(s)`}.`}{' '}
+            {role === 'owner'
+              ? <Link href="/suscripcion" className="font-semibold underline">Renovar</Link>
+              : 'Avisa al dueño para renovar.'}
           </p>
         )}
         <div className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">{children}</div>

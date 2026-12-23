@@ -8,7 +8,7 @@ export async function getPendingSignups() {
 
   const { data, error } = await supabase
     .from('signup_requests')
-    .select('id, gym_name, contact_phone, service_plan, months, receipt_path, payment_reference, created_at')
+    .select('id, gym_name, contact_phone, service_plan, months, receipt_path, payment_reference, created_at, is_renewal')
     .eq('status', 'submitted')
     .order('created_at')
 

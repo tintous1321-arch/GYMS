@@ -8,7 +8,7 @@ import MemberForm from '../member-form'
 import { updateMember, setMemberStatus } from '../actions'
 import CobroForm, { type PlanOption } from '../../cobros/cobro-form'
 import VoidForm from '../../cobros/void-form'
-
+import FaceEnroll from './face'
 export default async function MiembroPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireTenant()
   const { id } = await params
@@ -47,7 +47,13 @@ export default async function MiembroPage({ params }: { params: Promise<{ id: st
     .order('created_at', { ascending: false })
     .limit(20)
   const voided = new Set((pays ?? []).map((p) => p.voids_payment_id).filter(Boolean))
-
+  const { data: consent } = await supabase
+    .from('biometric_consents')
+    .select('id')
+    .eq('member_id', id)
+    .eq('kind', 'face')
+    .is('revoked_at', null)
+    .limit(1)
   const qr = await QRCode.toString(m.member_code, { type: 'svg', margin: 0, width: 150, color: { dark: '#000000', light: '#ffffff' } })
   const badge = { none: 'badge-muted', ok: 'badge-ok', soon: 'badge-warn', expired: 'badge-bad' } as const
 
@@ -76,7 +82,7 @@ export default async function MiembroPage({ params }: { params: Promise<{ id: st
           </form>
         )}
       </section>
-
+      {ctx.canWrite && <FaceEnroll memberId={id} enrolled={!!consent?.length} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           {ctx.canWrite && m.status === 'active' && (

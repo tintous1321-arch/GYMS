@@ -22,6 +22,10 @@ export default function LoginPage() {
           className="btn-primary w-full py-3">
           {pending ? 'Entrando...' : 'Entrar'}
         </button>
+        <p className="text-center text-sm text-slate-500">
+          ¿No tienes cuenta?{' '}
+          <Link href="/registro" className="font-semibold text-brand-600 underline">Regístrate aquí</Link>
+        </p>
         <Link href="/recuperar" className="text-center text-sm text-slate-500 underline">¿Olvidaste tu contraseña?</Link>
       </form>
     </main>

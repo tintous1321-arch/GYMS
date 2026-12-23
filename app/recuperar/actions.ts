@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 
 // Paso 1: pedir el código al correo
@@ -19,7 +20,12 @@ export async function pedirCodigo(_prev: string, fd: FormData): Promise<string> 
       return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'
     return 'No se pudo enviar el código. Intenta de nuevo.'
   }
-  // Misma respuesta exista o no el correo, para no revelar quién tiene cuenta
+  // Se comprueba después del envío: así cada consulta exige pasar el captcha.
+  // La clave secreta solo se usa aquí, en el servidor.
+  const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!)
+  const { data: existe, error: checkError } = await admin.rpc('email_registered', { p_email: email })
+  if (checkError) console.error('email_registered:', checkError.code, checkError.message)
+  else if (!existe) return 'Este correo no está registrado.'
   redirect(`/recuperar/codigo?email=${encodeURIComponent(email)}`)
 }
 

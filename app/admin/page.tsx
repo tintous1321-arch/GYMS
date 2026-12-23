@@ -25,7 +25,9 @@ export default async function AdminPage() {
             return (
               <article key={s.id} className="card grid gap-4 sm:grid-cols-[1fr_auto]">
                 <div className="flex flex-col gap-1">
-                  <p className="text-lg font-semibold">{s.gym_name}</p>
+                  <p className="text-lg font-semibold">
+                    {s.gym_name} <span className="badge-muted">{s.is_renewal ? 'Renovación' : 'Alta nueva'}</span>
+                  </p>
                   <p className="text-sm text-slate-600">
                     Plan {plan?.name ?? s.service_plan} · {s.months} {s.months === 1 ? 'mes' : 'meses'} · esperado {money(expected)}
                   </p>
@@ -42,9 +44,10 @@ export default async function AdminPage() {
                 <div className="flex flex-col gap-3">
                   <form action={approveSignup} className="flex flex-col gap-2">
                     <input type="hidden" name="id" value={s.id} />
+                    <input type="hidden" name="renewal" value={s.is_renewal ? '1' : ''} />
                     <label className="text-sm text-slate-700">Monto que recibí</label>
                     <input name="amount" type="number" step="0.01" min="0" defaultValue={expected} className="input" />
-                    <button className="btn-success">Aprobar y activar</button>
+                    <button className="btn-success">{s.is_renewal ? 'Aprobar renovación' : 'Aprobar y activar'}</button>
                   </form>
                   <form action={rejectSignup} className="flex flex-col gap-2">
                     <input type="hidden" name="id" value={s.id} />

@@ -13,7 +13,7 @@ function Form() {
       <form action={action} className="auth-card max-w-sm">
         <h1 className="page-title">Escribe el código</h1>
         <p className="text-slate-500">
-          Si <strong>{email || 'tu correo'}</strong> tiene cuenta, te enviamos un código.
+          Te enviamos un código a <strong>{email || 'tu correo'}</strong>.
         </p>
         <input type="hidden" name="email" value={email} />
         <input name="token" inputMode="numeric" autoComplete="one-time-code" maxLength={10} required autoFocus

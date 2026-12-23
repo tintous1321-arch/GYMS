@@ -11,6 +11,7 @@ export default async function PlanesPage() {
     .from('plans')
     .select('id, name, price, duration_days, is_day_pass, active')
     .eq('tenant_id', ctx.tenantId)
+    .is('deleted_at', null)
     .order('created_at')
 
   const plans = (data ?? []) as Plan[]

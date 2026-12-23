@@ -14,6 +14,8 @@ export async function approveSignup(formData: FormData) {
   const amount = Number(formData.get('amount'))
   if (!id || !Number.isFinite(amount) || amount < 0) return
 
+  const renewal = formData.get('renewal') === '1'
+
   const supabase = await createClient()
   const { error } = await supabase.rpc('approve_signup', { p_request: id, p_amount: amount })
   if (error) {
@@ -29,8 +31,8 @@ export async function approveSignup(formData: FormData) {
     const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
     await sendEmail(
       c.email,
-      `Tu gimnasio ya está activo en ${SITE.name}`,
-      `<h2>¡Tu gimnasio está activo!</h2>
+      renewal ? `Renovación aprobada en ${SITE.name}` : `Tu gimnasio ya está activo en ${SITE.name}`,
+      `<h2>${renewal ? '¡Renovación aprobada!' : '¡Tu gimnasio está activo!'}</h2>
        <p>Verificamos tu pago y <strong>${esc(c.gym_name)}</strong> ya puede usar ${esc(SITE.name)}.</p>
        <p>Ingresa con tu correo y la contraseña que creaste:</p>
        <p><a href="${base}/login">${base}/login</a></p>

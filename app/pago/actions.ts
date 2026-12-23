@@ -16,6 +16,7 @@ export async function submitReceipt(requestId: string, path: string, reference: 
     return 'No se pudo enviar la boleta. Intenta de nuevo.'
   }
   revalidatePath('/pago')
+  revalidatePath('/suscripcion')
   return ''
 }
 
