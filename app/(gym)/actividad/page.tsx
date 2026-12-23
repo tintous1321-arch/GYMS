@@ -5,7 +5,7 @@ import { GT_TZ, todayGT, addDays, fmtTime, q } from '@/lib/format'
 
 const METHOD: Record<string, string> = { cash: 'Efectivo', transfer: 'Transferencia', card: 'Tarjeta', other: 'Otro' }
 const ACTION: Record<string, string> = { insert: 'Registró', update: 'Editó' }
-const ENTITY: Record<string, string> = { members: 'un miembro', plans: 'un plan' }
+const ENTITY: Record<string, string> = { members: 'un miembro', plans: 'un plan', products: 'un producto' }
 
 export default async function ActividadPage({ searchParams }: {
   searchParams: Promise<{ fecha?: string; empleado?: string }>
@@ -27,7 +27,7 @@ export default async function ActividadPage({ searchParams }: {
     supabase.from('expenses').select('id, amount, description, created_by, created_at')
       .eq('tenant_id', id).gte('created_at', from).lt('created_at', to),
     supabase.from('audit_log').select('id, action, entity, user_id, created_at')
-      .eq('tenant_id', id).gte('created_at', from).lt('created_at', to),
+      .eq('tenant_id', id).in('action', ['insert', 'update']).gte('created_at', from).lt('created_at', to),
   ])
   const failed = [users, shifts, pays, spent, changes].find((r) => r.error)
   if (failed) {

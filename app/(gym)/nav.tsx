@@ -12,6 +12,7 @@ const ICONS = {
   card: 'M3 6h18v12H3zM3 10h18M7 15h4',
   badge: 'M5 3h14v18H5zM12 11a2 2 0 100-4 2 2 0 000 4zM9 16c0-4 6-4 6 0',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
 } as const
 
 const ITEMS: { href: string; label: string; icon: keyof typeof ICONS; ownerOnly?: boolean }[] = [
@@ -20,6 +21,7 @@ const ITEMS: { href: string; label: string; icon: keyof typeof ICONS; ownerOnly?
   { href: '/miembros', label: 'Miembros', icon: 'users' },
   { href: '/caja', label: 'Caja', icon: 'cash' },
   { href: '/planes', label: 'Planes', icon: 'tag' },
+  { href: '/inventario', label: 'Inventario', icon: 'box' },
   { href: '/empleados', label: 'Empleados', icon: 'badge', ownerOnly: true },
   { href: '/actividad', label: 'Actividad', icon: 'clock', ownerOnly: true },
   { href: '/suscripcion', label: 'Suscripción', icon: 'card', ownerOnly: true },
