@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { requireTenant } from '@/lib/tenant/context'
 import { cambiarAcceso } from './actions'
 import EditEmployee from './editar'
+import Access from './access'
 import { NewEmployee, PasswordForm, ConfirmForm } from './forms'
 
 export default async function EmpleadosPage() {
@@ -12,14 +13,18 @@ export default async function EmpleadosPage() {
   const supabase = await createClient()
   const { data: rows } = await supabase
     .from('tenant_users')
-    .select('user_id, active, full_name, shift_start, shift_end')
+    .select('user_id, role, active, full_name, shift_start, shift_end')
     .is('removed_at', null)
     .eq('tenant_id', ctx.tenantId)
-    .eq('role', 'staff')
+    .neq('role', 'owner')
     .order('created_at')
 
   const { data: tenant } = await supabase
     .from('tenants').select('service_plan').eq('id', ctx.tenantId).single()
+  const [{ data: branches }, { data: access }] = await Promise.all([
+    supabase.from('branches').select('id, name').eq('tenant_id', ctx.tenantId).eq('active', true).order('created_at'),
+    supabase.from('staff_branches').select('user_id, branch_id').eq('tenant_id', ctx.tenantId),
+  ])
   const max = tenant?.service_plan === 'pro' ? 10 : 3
   const used = (rows ?? []).filter((r) => r.active).length
   const full = used >= max
@@ -62,6 +67,10 @@ export default async function EmpleadosPage() {
               {ctx.canWrite && (
                 <EditEmployee id={s.user_id} name={s.name || s.email}
                   start={s.shift_start?.slice(0, 5) ?? ''} end={s.shift_end?.slice(0, 5) ?? ''} />
+              )}
+              {ctx.canWrite && (branches?.length ?? 0) > 1 && (
+                <Access id={s.user_id} role={s.role} branches={branches ?? []}
+                  selected={(access ?? []).filter((a) => a.user_id === s.user_id).map((a) => a.branch_id)} />
               )}
               {ctx.canWrite && !s.confirmed && <ConfirmForm id={s.user_id} />}
               {ctx.canWrite && s.confirmed && (

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireTenant } from '@/lib/tenant/context'
 import Sell from './sell'
@@ -13,16 +12,13 @@ export default async function InventarioPage() {
     return <p className="card text-red-600">No se pudo cargar el inventario.</p>
   }
   const products = (data ?? []) as Product[]
-  const manage = ctx.role === 'owner' && ctx.canWrite
+  const manage = ctx.role !== 'staff' && ctx.canWrite
 
   return (
     <main className="flex flex-col gap-6">
       <div>
         <h1 className="page-title">Inventario</h1>
         <p className="page-sub">¿Vendes productos en tu gym? Lleva tu control aquí también.</p>
-        {ctx.role === 'owner' && (
-          <Link href="/inventario/compras" className="btn-primary mt-3 inline-block">Registrar compra y ver ganancias</Link>
-        )}
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         {ctx.canWrite && (
@@ -33,7 +29,7 @@ export default async function InventarioPage() {
             <h2 className="font-semibold text-slate-900">Mis productos</h2>
             <ProductForm />
             <ul className="flex flex-col divide-y divide-slate-100">
-              {products.map((p) => <ProductRow key={`${p.id}-${p.name}-${p.price}-${p.min_stock}`} p={p} />)}
+              {products.map((p) => <ProductRow key={`${p.id}-${p.name}-${p.price}-${p.min_stock}`} p={p} isOwner={ctx.role === 'owner'} />)}
             </ul>
           </section>
         )}

@@ -21,7 +21,7 @@ export function ProductForm({ product }: { product?: Product }) {
   )
 }
 
-export function ProductRow({ p }: { p: Product }) {
+export function ProductRow({ p, isOwner }: { p: Product; isOwner: boolean }) {
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
@@ -46,8 +46,8 @@ export function ProductRow({ p }: { p: Product }) {
             <button disabled={pending} className="btn-ghost px-3 py-1.5">Actualizar existencias</button>
             {msg && <span className="text-sm text-slate-600">{msg}</span>}
           </form>
-          <ProductForm product={p} />
-          {confirm ? (
+          {isOwner && <ProductForm product={p} />}
+          {!isOwner ? null : confirm ? (
             <div className="flex items-center gap-2 text-sm">
               <span>¿Eliminar {p.name}?</span>
               <button type="button" className="btn-ghost px-3 py-1.5 text-red-600" onClick={async () => setError(await eliminarProducto(p.id))}>Sí, eliminar</button>

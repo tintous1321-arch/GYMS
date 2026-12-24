@@ -13,23 +13,29 @@ const ICONS = {
   badge: 'M5 3h14v18H5zM12 11a2 2 0 100-4 2 2 0 000 4zM9 16c0-4 6-4 6 0',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
   box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+  store: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6',
+  cart: 'M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01',
 } as const
 
-const ITEMS: { href: string; label: string; icon: keyof typeof ICONS; ownerOnly?: boolean }[] = [
+type Role = 'owner' | 'manager' | 'staff'
+
+const ITEMS: { href: string; label: string; icon: keyof typeof ICONS; ownerOnly?: boolean; manage?: boolean }[] = [
   { href: '/inicio', label: 'Inicio', icon: 'home', ownerOnly: true },
+  { href: '/sucursales', label: 'Sucursales', icon: 'store', ownerOnly: true },
   { href: '/recepcion', label: 'Recepción', icon: 'qr' },
   { href: '/miembros', label: 'Miembros', icon: 'users' },
   { href: '/caja', label: 'Caja', icon: 'cash' },
   { href: '/planes', label: 'Planes', icon: 'tag' },
   { href: '/inventario', label: 'Inventario', icon: 'box' },
+  { href: '/compras', label: 'Compras', icon: 'cart', manage: true },
   { href: '/empleados', label: 'Empleados', icon: 'badge', ownerOnly: true },
   { href: '/actividad', label: 'Actividad', icon: 'clock', ownerOnly: true },
   { href: '/suscripcion', label: 'Suscripción', icon: 'card', ownerOnly: true },
 ]
 
-export default function Nav({ role, horizontal = false }: { role: 'owner' | 'staff'; horizontal?: boolean }) {
+export default function Nav({ role, horizontal = false }: { role: Role; horizontal?: boolean }) {
   const path = usePathname()
-  const items = ITEMS.filter((i) => !i.ownerOnly || role === 'owner')
+  const items = ITEMS.filter((i) => (!i.ownerOnly || role === 'owner') && (!i.manage || role !== 'staff'))
 
   return (
     <nav className={horizontal ? 'flex gap-1 overflow-x-auto' : 'flex flex-col gap-1'}>

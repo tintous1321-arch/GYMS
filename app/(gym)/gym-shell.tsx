@@ -2,18 +2,19 @@ import Link from 'next/link'
 import Nav from './nav'
 
 export default function GymShell({
-  tenantName, email, role, canWrite, daysLeft, logoutAction, children,
+  tenantName, email, role, canWrite, daysLeft, logoutAction, switcher, children,
 }: {
   tenantName: string
   email: string | undefined
-  role: 'owner' | 'staff'
+  role: 'owner' | 'manager' | 'staff'
+  switcher: React.ReactNode
   canWrite: boolean
   daysLeft: number | null
   logoutAction: () => void | Promise<void>
   children: React.ReactNode
 }) {
   const initial = tenantName.trim().charAt(0).toUpperCase() || 'G'
-  const roleLabel = role === 'owner' ? 'Dueño' : 'Staff'
+  const roleLabel = role === 'owner' ? 'Dueño' : role === 'manager' ? 'Encargado' : 'Cajero'
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans text-slate-800">
@@ -48,6 +49,7 @@ export default function GymShell({
           </div>
         </header>
 
+        {switcher}
         {(!canWrite || (daysLeft !== null && daysLeft <= 7)) && (
           <p className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-800">
             {!canWrite

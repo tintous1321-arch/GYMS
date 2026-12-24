@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
-export type GymRole = 'owner' | 'staff'
+export type GymRole = 'owner' | 'manager' | 'staff'
 
 export type TenantContext = {
   userId: string

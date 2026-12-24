@@ -8,8 +8,9 @@ import { parseMoney } from '@/lib/format'
 
 export async function guardarProducto(_prev: string, fd: FormData): Promise<string> {
   const ctx = await requireTenant()
-  if (ctx.role !== 'owner' || !ctx.canWrite) return 'No tienes permiso'
   const id = String(fd.get('id') ?? '')
+  // el encargado solo crea; editar es del dueño
+  if (ctx.role === 'staff' || (id && ctx.role !== 'owner') || !ctx.canWrite) return 'No tienes permiso'
   const name = String(fd.get('name') ?? '').trim()
   const price = parseMoney(String(fd.get('price') ?? ''))
   const min_stock = Number(fd.get('min_stock') || 0)
