@@ -32,7 +32,7 @@ export default function CobroForm({
         <option value="cash">Efectivo</option>
         <option value="transfer">Transferencia (solo registro)</option>
         <option value="card">Tarjeta (tu propio terminal)</option>
-        <option value="other">Otro</option>
+        
       </select>
       {(method === 'transfer' || method === 'card') && (
         <>

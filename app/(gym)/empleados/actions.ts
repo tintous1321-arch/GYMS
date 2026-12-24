@@ -43,7 +43,8 @@ export async function crearEmpleado(_prev: string, fd: FormData): Promise<string
   if (linkError) {
     console.error('set_staff:', linkError.code, linkError.message)
     await admin.auth.admin.deleteUser(data.user.id)
-    return 'No se pudo crear la cuenta'
+    // P0001 = mensaje escrito por la base (por ejemplo, límite de empleados)
+    return linkError.code === 'P0001' ? linkError.message : 'No se pudo crear la cuenta'
   }
   const captchaToken = String(fd.get('captchaToken') ?? '') || undefined
   const { error: mailError } = await supabase.auth.resend({ type: 'signup', email, options: { captchaToken } })

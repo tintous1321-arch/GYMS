@@ -19,7 +19,7 @@ export async function cobrar(memberId: string | null, _prev: CobroState, fd: For
   const amount = ctx.role === 'owner' && rawAmount !== '' ? parseMoney(rawAmount) : null
 
   if (!plan) return { error: 'Elige un plan', at: Date.now() }
-  if (!['cash', 'transfer', 'card', 'other'].includes(method)) return { error: 'Método no válido', at: Date.now() }
+  if (!['cash', 'transfer', 'card'].includes(method)) return { error: 'Método no válido', at: Date.now() }
   if (amount !== null && (!Number.isFinite(amount) || amount < 0)) return { error: 'Monto no válido', at: Date.now() }
 
   const supabase = await createClient()
