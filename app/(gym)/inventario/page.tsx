@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireTenant } from '@/lib/tenant/context'
 import Sell from './sell'
@@ -19,6 +20,9 @@ export default async function InventarioPage() {
       <div>
         <h1 className="page-title">Inventario</h1>
         <p className="page-sub">¿Vendes productos en tu gym? Lleva tu control aquí también.</p>
+        {ctx.role === 'owner' && (
+          <Link href="/inventario/compras" className="btn-primary mt-3 inline-block">Registrar compra y ver ganancias</Link>
+        )}
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         {ctx.canWrite && (
