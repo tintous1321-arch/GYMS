@@ -2,12 +2,13 @@ import Link from 'next/link'
 import Nav from './nav'
 
 export default function GymShell({
-  tenantName, email, role, canWrite, daysLeft, logoutAction, switcher, children,
+  tenantName, email, role, canWrite, daysLeft, logoutAction, switcher, bell, children,
 }: {
   tenantName: string
   email: string | undefined
   role: 'owner' | 'manager' | 'staff'
   switcher: React.ReactNode
+  bell: React.ReactNode
   canWrite: boolean
   daysLeft: number | null
   logoutAction: () => void | Promise<void>
@@ -40,6 +41,7 @@ export default function GymShell({
           <div className="flex items-center gap-3 px-4 py-3">
             <div className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm font-extrabold text-white">{initial}</div>
             <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">{tenantName}</p>
+            {bell}
             <form action={logoutAction}>
               <button className="btn-ghost px-3 py-1.5">Salir</button>
             </form>
@@ -49,6 +51,7 @@ export default function GymShell({
           </div>
         </header>
 
+        {bell && <div className="hidden justify-end border-b border-slate-200 bg-white px-6 py-2 md:flex">{bell}</div>}
         {switcher}
         {(!canWrite || (daysLeft !== null && daysLeft <= 7)) && (
           <p className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-sm text-amber-800">

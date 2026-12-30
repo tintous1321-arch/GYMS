@@ -5,6 +5,7 @@ import { logout } from '../login/actions'
 import GymShell from './gym-shell'
 import ShiftBar from './turno/shift-bar'
 import Switcher from './sucursales/switcher'
+import Alertas from './alertas/alertas'
 
 export default async function GymLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireTenant()
@@ -19,6 +20,7 @@ export default async function GymLayout({ children }: { children: React.ReactNod
   const expires = tenant?.service_expires_on
   return (
     <GymShell
+      bell={ctx.role === 'owner' ? <Alertas tenantId={ctx.tenantId} /> : null}
       tenantName={ctx.tenantName}
       email={ctx.email}
       role={ctx.role}

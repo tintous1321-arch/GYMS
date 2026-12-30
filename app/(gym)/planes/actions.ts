@@ -16,7 +16,7 @@ export async function crearPlan(_prev: string, fd: FormData): Promise<string> {
   if (!isDayPass && (!Number.isInteger(days) || days < 5)) return 'Una membresía debe durar al menos 5 días'
 
   // premium = se vende y da acceso en todas las sucursales; si no, solo en la actual
-  const premium = !isDayPass && fd.get('premium') === 'on'
+  const premium = fd.get('premium') === 'on'
 
   const supabase = await createClient()
   const { error } = await supabase.from('plans').insert({
@@ -51,7 +51,7 @@ export async function editarPlan(_prev: string, fd: FormData): Promise<string> {
   if (!Number.isFinite(price) || price < 0) return 'Precio no válido'
   if (!isDayPass && (!Number.isInteger(days) || days < 5)) return 'Una membresía debe durar al menos 5 días'
 
-  const premium = !isDayPass && fd.get('premium') === 'on'
+  const premium = fd.get('premium') === 'on'
 
   const supabase = await createClient()
   const { error } = await supabase.from('plans')
