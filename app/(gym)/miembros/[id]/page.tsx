@@ -37,6 +37,7 @@ export default async function MiembroPage({ params }: { params: Promise<{ id: st
     .eq('tenant_id', ctx.tenantId)
     .eq('is_day_pass', false)
     .eq('active', true)
+    .or(`branch_id.is.null,branch_id.eq.${ctx.branchId}`)
     .order('name')
   const plans: PlanOption[] = (planRows ?? []).map((p) => ({ ...p, price: Number(p.price) }))
 

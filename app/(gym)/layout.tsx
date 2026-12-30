@@ -25,7 +25,7 @@ export default async function GymLayout({ children }: { children: React.ReactNod
       canWrite={ctx.canWrite}
       daysLeft={expires ? diffDays(todayGT(), expires) : null}
       logoutAction={logout}
-      switcher={(all?.length ?? 0) > 1 ? <Switcher branches={branches} current={ctx.branchId ?? ''} /> : null}
+      switcher={ctx.role === 'owner' && (all?.length ?? 0) > 1 ? <Switcher branches={branches} current={ctx.branchId ?? ''} /> : null}
     >
       {/* la llave reinicia los formularios al cambiar de sucursal */}
       <div key={ctx.branchId}>

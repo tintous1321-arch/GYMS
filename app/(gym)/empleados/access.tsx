@@ -13,7 +13,7 @@ export default function Access({ id, role, branches, selected }: {
       <div className="flex flex-wrap gap-3">
         {branches.map((b) => (
           <label key={b.id} className="flex items-center gap-1.5">
-            <input type="checkbox" name="branches" value={b.id} defaultChecked={selected.includes(b.id)} />
+            <input type="radio" name="branches" value={b.id} required defaultChecked={selected[0] === b.id} />
             {b.name}
           </label>
         ))}
@@ -21,7 +21,7 @@ export default function Access({ id, role, branches, selected }: {
       <div className="flex flex-wrap items-center gap-2">
         <select name="role" defaultValue={role} className="input max-w-44">
           <option value="staff">Cajero</option>
-          <option value="manager">Encargado (una sucursal)</option>
+          <option value="manager">Encargado</option>
         </select>
         <button disabled={pending} className="btn-ghost px-3 py-1.5">Guardar acceso</button>
         {msg && <span className="text-slate-600">{msg}</span>}

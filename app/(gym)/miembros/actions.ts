@@ -36,7 +36,7 @@ export async function updateMember(id: string, _prev: string, formData: FormData
   const { error } = await supabase.from('members').update(parsed.fields).eq('id', id)
   if (error) {
     console.error('updateMember:', error.code, error.message)
-    return 'No se pudo guardar'
+    return error.code === 'P0001' ? error.message : 'No se pudo guardar'
   }
   revalidatePath(`/miembros/${id}`)
   return 'Guardado'

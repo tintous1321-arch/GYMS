@@ -15,9 +15,13 @@ export async function crearPlan(_prev: string, fd: FormData): Promise<string> {
   if (!Number.isFinite(price) || price < 0) return 'Precio no válido'
   if (!isDayPass && (!Number.isInteger(days) || days < 5)) return 'Una membresía debe durar al menos 5 días'
 
+  // premium = se vende y da acceso en todas las sucursales; si no, solo en la actual
+  const premium = !isDayPass && fd.get('premium') === 'on'
+
   const supabase = await createClient()
   const { error } = await supabase.from('plans').insert({
     tenant_id: ctx.tenantId, name, price, duration_days: days, is_day_pass: isDayPass,
+    all_branches: premium, branch_id: premium ? null : ctx.branchId,
   })
   if (error) {
     console.error('crearPlan:', error.code, error.message)
@@ -47,9 +51,11 @@ export async function editarPlan(_prev: string, fd: FormData): Promise<string> {
   if (!Number.isFinite(price) || price < 0) return 'Precio no válido'
   if (!isDayPass && (!Number.isInteger(days) || days < 5)) return 'Una membresía debe durar al menos 5 días'
 
+  const premium = !isDayPass && fd.get('premium') === 'on'
+
   const supabase = await createClient()
   const { error } = await supabase.from('plans')
-    .update({ name, price, duration_days: days }).eq('id', id).eq('tenant_id', ctx.tenantId)
+    .update({ name, price, duration_days: days, all_branches: premium, branch_id: premium ? null : ctx.branchId }).eq('id', id).eq('tenant_id', ctx.tenantId)
   if (error) {
     console.error('editarPlan:', error.code, error.message)
     return 'No se pudo guardar'

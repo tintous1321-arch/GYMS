@@ -29,6 +29,7 @@ const ITEMS: { href: string; label: string; icon: keyof typeof ICONS; ownerOnly?
   { href: '/inventario', label: 'Inventario', icon: 'box' },
   { href: '/compras', label: 'Compras', icon: 'cart', manage: true },
   { href: '/empleados', label: 'Empleados', icon: 'badge', ownerOnly: true },
+  { href: '/alertas', label: 'Alertas', icon: 'clock', ownerOnly: true },
   { href: '/actividad', label: 'Actividad', icon: 'clock', ownerOnly: true },
   { href: '/suscripcion', label: 'Suscripción', icon: 'card', ownerOnly: true },
 ]

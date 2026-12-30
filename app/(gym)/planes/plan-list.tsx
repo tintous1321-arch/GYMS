@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react'
 import { setPlanActivo, editarPlan, eliminarPlan } from './actions'
 import { q } from '@/lib/format'
 
-export type Plan = { id: string; name: string; price: number; duration_days: number; is_day_pass: boolean; active: boolean }
+export type Plan = { id: string; name: string; price: number; duration_days: number; is_day_pass: boolean; active: boolean; all_branches: boolean; branch_id: string | null }
 
 function PlanRow({ p, canEdit }: { p: Plan; canEdit: boolean }) {
   const [mode, setMode] = useState<'' | 'edit' | 'delete'>('')
@@ -16,7 +16,9 @@ function PlanRow({ p, canEdit }: { p: Plan; canEdit: boolean }) {
       <div className={`flex items-center gap-3 ${p.active ? '' : 'opacity-50'}`}>
         <div className="min-w-0 flex-1">
           <p className="font-medium text-slate-900">{p.name}</p>
-          <p className="text-xs text-slate-500">{p.is_day_pass ? 'Por día' : `${p.duration_days} días`}</p>
+          <p className="text-xs text-slate-500">{p.is_day_pass ? 'Por día' : `${p.duration_days} días`}
+            {p.all_branches ? ' · Premium: todas las sucursales' : p.branch_id ? '' : ' · Sin sucursal asignada: edita y guarda'}
+          </p>
         </div>
         <p className="font-bold text-brand-600">{q(Number(p.price))}</p>
       </div>
@@ -43,6 +45,12 @@ function PlanRow({ p, canEdit }: { p: Plan; canEdit: boolean }) {
           <input key={`p${p.price}`} name="price" type="number" step="0.01" min="0" required defaultValue={p.price} className="input" />
           {!p.is_day_pass && (
             <input key={`d${p.duration_days}`} name="duration_days" type="number" min="5" required defaultValue={p.duration_days} className="input" />
+          )}
+          {!p.is_day_pass && (
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input key={`a${p.all_branches}`} type="checkbox" name="premium" defaultChecked={p.all_branches} />
+              Premium: todas las sucursales (si no, solo esta)
+            </label>
           )}
           {msg && <p className="text-sm text-slate-600">{msg}</p>}
           <button disabled={pending} className="btn-primary">{pending ? 'Guardando...' : 'Guardar cambios'}</button>

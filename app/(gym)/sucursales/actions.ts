@@ -39,14 +39,6 @@ export async function guardarSucursal(_prev: string, fd: FormData): Promise<stri
   return 'Guardado'
 }
 
-export async function compartirMiembros(value: boolean) {
-  const ctx = await requireTenant()
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('set_members_all_branches', { p_tenant: ctx.tenantId, p_value: value })
-  if (error) console.error('set_members_all_branches:', error.code, error.message)
-  revalidatePath('/', 'layout')
-}
-
 export async function guardarAcceso(_prev: string, fd: FormData): Promise<string> {
   const ctx = await requireTenant()
   const supabase = await createClient()
