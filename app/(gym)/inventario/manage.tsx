@@ -24,6 +24,7 @@ export function ProductForm({ product }: { product?: Product }) {
 export function ProductRow({ p, isOwner }: { p: Product; isOwner: boolean }) {
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [edit, setEdit] = useState(false)
   const [error, setError] = useState('')
   const [msg, action, pending] = useActionState(moverStock, '')
   return (
@@ -41,12 +42,21 @@ export function ProductRow({ p, isOwner }: { p: Product; isOwner: boolean }) {
         <>
           <form action={action} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={p.id} />
-            <input name="qty" type="number" required placeholder="+ entra, − sale" className="input max-w-36" />
+            <select name="direction" className="input max-w-32">
+              <option value="out">Sale</option>
+              <option value="in">Entra</option>
+            </select>
+            <input name="qty" type="number" min="1" required placeholder="Cantidad" className="input max-w-28" />
             <input name="note" placeholder="Motivo" className="input max-w-52" />
-            <button disabled={pending} className="btn-ghost px-3 py-1.5">Actualizar existencias</button>
+            <button disabled={pending} className="btn-ghost px-3 py-1.5">Guardar movimiento</button>
             {msg && <span className="text-sm text-slate-600">{msg}</span>}
           </form>
-          {isOwner && <ProductForm product={p} />}
+          {isOwner && (
+            <button type="button" className="self-start text-sm underline" onClick={() => setEdit(!edit)}>
+              {edit ? 'Cerrar edición' : 'Editar nombre, precio o aviso'}
+            </button>
+          )}
+          {isOwner && edit && <ProductForm product={p} />}
           {!isOwner ? null : confirm ? (
             <div className="flex items-center gap-2 text-sm">
               <span>¿Eliminar {p.name}?</span>

@@ -11,10 +11,18 @@ export default function Sell({ products }: { products: Item[] }) {
   const [method, setMethod] = useState('cash')
   const [reference, setReference] = useState('')
   const [msg, setMsg] = useState('')
+  const [search, setSearch] = useState('')
   const [pending, start] = useTransition()
   const requestId = useRef('')
 
   const total = products.reduce((s, p) => s + p.price * (cart[p.id] ?? 0), 0)
+
+  // sin acentos ni mayúsculas; primero los que empiezan con lo escrito
+  const plain = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+  const term = plain(search.trim())
+  const shown = products
+    .filter((p) => plain(p.name).includes(term))
+    .sort((a, b) => Number(plain(b.name).startsWith(term)) - Number(plain(a.name).startsWith(term)))
 
   function change(id: string, n: number) {
     requestId.current = ''
@@ -37,9 +45,10 @@ export default function Sell({ products }: { products: Item[] }) {
 
   return (
     <section className="card flex flex-col gap-3">
-      <h2 className="font-semibold text-slate-900">Vender</h2>
+      <h2 className="font-semibold text-slate-900">Vender productos</h2>
+      <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="🔍 Buscar producto" className="input" />
       <ul className="flex flex-col divide-y divide-slate-100">
-        {products.map((p) => (
+        {shown.map((p) => (
           <li key={p.id} className="flex items-center gap-3 py-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-slate-900">{p.name}</p>
@@ -50,7 +59,7 @@ export default function Sell({ products }: { products: Item[] }) {
             <button type="button" className="btn-ghost px-3 py-1" disabled={(cart[p.id] ?? 0) >= p.stock} onClick={() => change(p.id, (cart[p.id] ?? 0) + 1)}>+</button>
           </li>
         ))}
-        {products.length === 0 && <li className="py-3 text-sm text-slate-500">Aún no hay productos para vender.</li>}
+        {shown.length === 0 && <li className="py-3 text-sm text-slate-500">{term ? 'No se encontró.' : 'Aún no hay productos para vender.'}</li>}
       </ul>
       <select value={method} onChange={(e) => setMethod(e.target.value)} className="input">
         <option value="cash">Efectivo</option>

@@ -30,9 +30,15 @@ export async function eliminarEmpleado(userId: string) {
   const { data } = await admin.auth.admin.getUserById(userId)
   if (data.user?.app_metadata?.staff_of !== ctx.tenantId) return 'No tienes permiso'
 
-  // Sin movimientos se borra por completo. Con movimientos la base lo impide.
-  const { error } = await admin.auth.admin.deleteUser(userId)
-  if (error) {
+  if (!data.user.email_confirmed_at) {
+    // nunca activó la cuenta (por ejemplo, correo mal escrito): se borra del todo
+    const { error } = await admin.auth.admin.deleteUser(userId)
+    if (error) {
+      console.error('deleteUser:', error.code, error.message)
+      return 'No se pudo eliminar'
+    }
+  } else {
+    // cuenta activada: solo se da de baja, para que el historial conserve su nombre
     const supabase = await createClient()
     const { error: removeError } = await supabase.rpc('remove_staff', { p_tenant: ctx.tenantId, p_user: userId })
     if (removeError) {

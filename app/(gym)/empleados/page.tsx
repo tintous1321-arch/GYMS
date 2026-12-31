@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireTenant } from '@/lib/tenant/context'
 import { cambiarAcceso } from './actions'
+import { GT_TZ } from '@/lib/format'
 import EditEmployee from './editar'
 import Access from './access'
 import { NewEmployee, PasswordForm, ConfirmForm } from './forms'
@@ -25,6 +26,13 @@ export default async function EmpleadosPage() {
     supabase.from('branches').select('id, name').eq('tenant_id', ctx.tenantId).eq('active', true).order('created_at'),
     supabase.from('staff_branches').select('user_id, branch_id').eq('tenant_id', ctx.tenantId),
   ])
+  const { data: former } = await supabase
+    .from('tenant_users')
+    .select('user_id, full_name, removed_at')
+    .eq('tenant_id', ctx.tenantId)
+    .not('removed_at', 'is', null)
+    .order('removed_at', { ascending: false })
+
   const max = tenant?.service_plan === 'pro' ? 10 : 3
   const used = (rows ?? []).filter((r) => r.active).length
   const full = used >= max
@@ -88,6 +96,22 @@ export default async function EmpleadosPage() {
           {staff.length === 0 && <li className="py-4 text-center text-sm text-slate-500">Aún no tienes empleados.</li>}
         </ul>
       </section>
+
+      {(former?.length ?? 0) > 0 && (
+        <section className="card">
+          <h2 className="mb-2 font-semibold text-slate-900">Dados de baja</h2>
+          <ul className="flex flex-col divide-y divide-slate-100 text-sm">
+            {former!.map((f) => (
+              <li key={f.user_id} className="flex items-center justify-between gap-3 py-2">
+                <span className="truncate text-slate-700">{f.full_name ?? 'Sin nombre'}</span>
+                <span className="shrink-0 text-xs text-slate-500">
+                  Baja: {new Date(f.removed_at).toLocaleDateString('es', { timeZone: GT_TZ })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   )
 }

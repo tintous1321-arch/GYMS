@@ -44,9 +44,11 @@ export async function guardarProducto(_prev: string, fd: FormData): Promise<stri
 
 export async function moverStock(_prev: string, fd: FormData): Promise<string> {
   const ctx = await requireTenant()
-  const qty = Number(fd.get('qty'))
+    const amount = Number(fd.get('qty'))
+  const out = fd.get('direction') === 'out'
+  const qty = out ? -amount : amount
   const note = String(fd.get('note') ?? '').trim()
-  if (!Number.isInteger(qty) || qty === 0) return 'Escribe la cantidad'
+    if (!Number.isInteger(amount) || amount <= 0) return 'Escribe la cantidad'
   if (qty < 0 && !note) return 'Para restar, escribe el motivo'
 
   const supabase = await createClient()
@@ -91,5 +93,6 @@ export async function vender(
     return error.message
   }
   revalidatePath('/inventario')
+    revalidatePath('/caja')
   return ''
 }

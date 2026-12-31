@@ -30,7 +30,10 @@ export default function EditEmployee({ id, name, start, end }: { id: string; nam
       )}
       {mode === 'delete' && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span>¿Eliminar a {name}?</span>
+                    <p className="w-full rounded-lg bg-red-50 px-3 py-2 text-red-700">
+            ¿Seguro que quieres eliminar a <strong>{name}</strong>? No se puede deshacer: ya no podrá entrar.
+            Su historial se conserva. Si solo quieres quitarle el acceso un tiempo, usa <strong>Desactivar</strong>.
+          </p>
           <button type="button" className="btn-ghost px-3 py-1.5 text-red-600"
             onClick={async () => setError(await eliminarEmpleado(id))}>Sí, eliminar</button>
           <button type="button" className="btn-ghost px-3 py-1.5" onClick={() => setMode('')}>Cancelar</button>
